@@ -31,8 +31,12 @@ env:
   # Pitch accents (CC BY-SA 4.0), pinned to the last commit that changed the file
   KANJIUM_URL: https://raw.githubusercontent.com/mifunetoshiro/kanjium/685d4d723d6d20bf9beb169103aeac188eb067ad/data/source_files/raw/accents.txt
   KANJIUM_SHA256: 8bd0dd127dab32ceec94cb03ab1ba6b68858ea73421dfa1731af2f373deb4f20
+  # IPAdic's license, which has to be included with the dictionary (the v0.2 package lacks it)
+  IPADIC_COPYING_URL: https://raw.githubusercontent.com/taku910/mecab/61b90ba6e669dc2d7d533d4a80d206f3b31d52b1/mecab-ipadic/COPYING
+  IPADIC_COPYING_SHA256: fca02d9adb601d101eccdf3131119abfff2d9c825ef5c759d7a89ebbaa972099
   # Word variants (CC BY-SA 4.0); EDRDG regenerates it daily, so it can't be pinned.
-  # Tried in order; if none can be reached, the variants of the previous release are reused.
+  # Tried in order; if none can be reached, builds reuse the variants of the previous release,
+  # but releases fail: the EDRDG licence requires shipping current data.
   JMDICT_URLS: https://www.edrdg.org/pub/Nihongo/JMdict.gz http://ftp.edrdg.org/pub/Nihongo/JMdict.gz
 
 jobs:
@@ -102,8 +106,12 @@ jobs:
           cp pkg/data/variants.xz fallback-variants.xz
           cp pkg/bin/mecab.exe pkg/bin/libmecab.dll bin/
           cp pkg/data/ipadic/* ipadic/
+          curl -fsSL -o ipadic/COPYING "$IPADIC_COPYING_URL"
+          echo "$IPADIC_COPYING_SHA256  ipadic/COPYING" | sha256sum --check -
 
       - name: Build dictionary data
+        env:
+          RELEASE: ${{ steps.version.outputs.release }}
         run: |
           cd "$RUNNER_TEMP/bundle"
           curl -fsSL -o kanjium-accents.txt "$KANJIUM_URL"
@@ -120,6 +128,10 @@ jobs:
             echo "Downloading JMdict from $url failed"
           done
           if [ "$variants_source" != JMdict.gz ]; then
+            if [ "$RELEASE" = true ]; then
+              echo "::error title=JMdict unavailable::Couldn't download JMdict. Releases need current JMdict data; run the release again later."
+              exit 1
+            fi
             echo "::warning title=JMdict unavailable::Couldn't download JMdict; reusing the word variants of the previous release."
           fi
           python -B "$GITHUB_WORKSPACE/tools/build_data.py" data "$variants_source" kanjium-accents.txt fallback-accents.xz
@@ -140,12 +152,15 @@ jobs:
           assert len(files) == 3, files
           for f in files:
               names = zipfile.ZipFile(f).namelist()
-              for required in ("__init__.py", "manifest.json", "js/cards.js", "ankilib/editor.py", "style/front.css"):
+              for required in ("__init__.py", "manifest.json", "js/cards.js", "ankilib/editor.py", "style/front.css",
+                               "LICENSE", "NOTICE.md"):
                   assert required in names, f"{required} missing from {f}"
               if "_full" in f or "_no-dictionary" in f:
                   for required in ("lib/libmecab-macos.dylib", "lib/libmecab-linux-x86_64.so",
                                    "lib/libmecab-linux-aarch64.so", "lib/mecabrc", "lib/LICENSE.mecab"):
                       assert required in names, f"{required} missing from {f}"
+              if "_full" in f:
+                  assert "data/ipadic/COPYING" in names, f"data/ipadic/COPYING missing from {f}"
               print(f, len(names), "files")
           EOF
 
