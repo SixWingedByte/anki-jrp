@@ -7,7 +7,7 @@ import subprocess
 import sys
 from collections.abc import Sequence
 from datetime import datetime
-from zipfile import ZIP_LZMA, ZipFile, ZipInfo
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 if len(sys.argv) < 3:
     sys.exit("invalid number of arguments; "
@@ -46,11 +46,12 @@ def compile_ts(path: str) -> bytes | None:
 
 
 def add_data(zf: ZipFile, data: bytes, tgt_path: str, compress: bool = True):
+    # Deflate (or no compression) only: unlike LZMA, every zip tool and AnkiWeb can read it
     zi = ZipInfo(tgt_path, date_time=now)
     if compress and len(data) > 100:
-        zi.compress_type = ZIP_LZMA
-    with zf.open(zi, "w") as zfd:
-        zfd.write(data)
+        zf.writestr(zi, data, compress_type=ZIP_DEFLATED, compresslevel=9)
+    else:
+        zf.writestr(zi, data)
 
 
 def add_file(zf: ZipFile, src_path: str, tgt_path: str, compress: bool = True):

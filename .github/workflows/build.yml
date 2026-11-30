@@ -152,6 +152,10 @@ jobs:
           assert len(files) == 3, files
           for f in files:
               names = zipfile.ZipFile(f).namelist()
+              # Only Stored and Deflate are readable by every zip tool (and AnkiWeb)
+              for info in zipfile.ZipFile(f).infolist():
+                  assert info.compress_type in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED), \
+                      f"{info.filename} in {f} uses compression method {info.compress_type}"
               for required in ("__init__.py", "manifest.json", "js/cards.js", "ankilib/editor.py", "style/front.css",
                                "LICENSE", "NOTICE.md"):
                   assert required in names, f"{required} missing from {f}"
