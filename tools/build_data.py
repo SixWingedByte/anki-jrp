@@ -15,7 +15,6 @@ import gzip
 import lzma
 import os
 import re
-import shutil
 import subprocess
 import sys
 from typing import Dict, List, Set, Tuple
@@ -27,6 +26,7 @@ from pylib.accents import Accent  # noqa: E402
 from pylib.normalize import to_hiragana  # noqa: E402
 
 KANJIUM_SOURCE = "Ｋ"
+JMDICT_LICENSE = "© EDRDG, CC BY-SA 4.0: https://www.edrdg.org/edrdg/licence.html"
 _pos_re = re.compile(r"\([^)]*\)")
 _jmdict_created_re = re.compile(rb"<!-- JMdict created: ([0-9-]+) -->")
 
@@ -88,7 +88,8 @@ def write_accents(path: str, pairs: Dict[Pair, Value]) -> int:
 
     with lzma.open(path, "wt", encoding="utf-8") as fd:
         fd.write("# pitch accent dictionary; Ｋ: Kanjium (github.com/mifunetoshiro/kanjium, CC BY-SA 4.0); "
-                 "other sources taken from the Migaku Japanese add-on\n")
+                 "other sources: data compiled by Yoga for the Migaku Japanese add-on (© Migaku ltd., "
+                 "license not stated); see NOTICE.md\n")
         fd.write("# sources: Ｋ: Kanjium; 日: NHKアクセント 1998版; 林: 大辞林 第二版; Ｍ: manual changes from MIA; "
                  "和: 和独辞典; 新: 新明解 第五版\n")
         fd.write("# format: reading<TAB>variant{,variant}<TAB>accent{,accent}<TAB>source{source}\n")
@@ -108,8 +109,7 @@ def build_variants(out_path: str, jmdict_path: str) -> Tuple[int, str]:
                    cwd=SRC_DIR, check=True)
     count = 0
     with lzma.open(tmp_path, "rt", encoding="utf-8") as src, lzma.open(out_path, "wt", encoding="utf-8") as dst:
-        dst.write(f"# word variant mapping generated from JMdict (created {created}), "
-                  "© EDRDG, CC BY-SA 4.0: https://www.edrdg.org/edrdg/licence.html\n")
+        dst.write(f"# word variant mapping generated from JMdict (created {created}), {JMDICT_LICENSE}\n")
         dst.write("# format: reading{,reading}<TAB>variant{,variant}\n")
         for line in src:
             if not line.startswith("#"):
@@ -117,6 +117,20 @@ def build_variants(out_path: str, jmdict_path: str) -> Tuple[int, str]:
                 count += 1
     os.remove(tmp_path)
     return count, created
+
+
+def reuse_variants(out_path: str, src_path: str) -> int:
+    """Copies an existing variants.xz, replacing its header with one that has the JMdict license."""
+    count = 0
+    with lzma.open(src_path, "rt", encoding="utf-8") as src, lzma.open(out_path, "wt", encoding="utf-8") as dst:
+        dst.write(f"# word variant mapping generated from JMdict (reused from {os.path.basename(src_path)}), "
+                  f"{JMDICT_LICENSE}\n")
+        dst.write("# format: reading{,reading}<TAB>variant{,variant}\n")
+        for line in src:
+            if not line.startswith("#"):
+                dst.write(line)
+                count += 1
+    return count
 
 
 def validate(accents_path: str, variants_path: str) -> None:
@@ -154,9 +168,7 @@ def main(out_dir: str, jmdict: str, kanjium_path: str, fallback_path: str) -> No
     merged = merge(kanjium, fallback)
     entries = write_accents(accents_path, merged)
     if jmdict.endswith(".xz"):
-        shutil.copyfile(jmdict, variants_path)
-        with lzma.open(variants_path, "rt", encoding="utf-8") as fd:
-            variant_lines = sum(1 for line in fd if not line.startswith("#"))
+        variant_lines = reuse_variants(variants_path, jmdict)
         created = f"unknown (reused {os.path.basename(jmdict)})"
     else:
         variant_lines, created = build_variants(variants_path, jmdict)

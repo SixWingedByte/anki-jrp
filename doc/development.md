@@ -83,7 +83,9 @@ python tools/build_data.py <OUTPUT DIR> JMdict.gz kanjium-accents.txt fallback-a
   and tried from both EDRDG hosts (`JMDICT_URLS` in the workflow). If JMdict
   can't be downloaded at all, the workflow passes the `variants.xz` of the
   upstream v0.2 release instead of `JMdict.gz` and shows a warning on the run,
-  so the build doesn't depend on EDRDG being reachable.
+  so builds don't depend on EDRDG being reachable. Releases fail instead,
+  because the EDRDG licence requires shipping current data; run the release
+  again once EDRDG is reachable.
 - **Accents** come from Kanjium's `accents.txt`, pinned to a commit and checked
   by SHA-256 (`KANJIUM_URL` and `KANJIUM_SHA256` in the workflow). Word and
   reading pairs Kanjium doesn't have are taken from the fallback file, the
@@ -93,8 +95,18 @@ python tools/build_data.py <OUTPUT DIR> JMdict.gz kanjium-accents.txt fallback-a
   the accents of a few known words, and fails if anything is off.
 
 To update Kanjium, change both values in the workflow to a newer commit and
-the new file's checksum. Credit for all sources is in the README; keep it up to
-date when adding sources.
+the new file's checksum.
+
+## Licenses
+
+Every package contains `LICENSE` (the add-on's GPL v3) and `NOTICE.md`, which
+credits all bundled data and software and is shown on the _About_ tab of the
+preferences. The `full` package also contains IPAdic's license as
+`data/ipadic/COPYING`, which the workflow downloads pinned by checksum
+(`IPADIC_COPYING_URL` and `IPADIC_COPYING_SHA256`), since the v0.2 package
+doesn't have it; `make.py` refuses to build the `full` package without it.
+When adding or changing a source, update `NOTICE.md` and the README's
+_Data Sources and Licenses_ section.
 
 ## MeCab Libraries
 

@@ -223,27 +223,40 @@ case there are bugs in the conversion algorithm.
 
 ## Data Sources and Licenses
 
-The packages built by this repository's GitHub workflow include:
+The add-on's code is licensed under the GNU GPL v3. The packages built by this
+repository's GitHub workflow also include data and software from other
+projects, under their own licenses. [NOTICE.md](/NOTICE.md) has the full
+attribution and license details; it's included in every package and shown on
+the _About_ tab of the add-on's preferences.
 
-- **Word variants** (`data/variants.xz`), generated from the
+- **Word variants** (`data/variants.xz`) are generated from the
   [JMdict](https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project)
-  dictionary file, which is the property of the
-  [Electronic Dictionary Research and Development Group](https://www.edrdg.org/)
-  and used in conformance with the group's
-  [licence](https://www.edrdg.org/edrdg/licence.html) (CC BY-SA 4.0). It's
-  rebuilt from the current JMdict for every release.
-- **Pitch accents** (`data/accents.xz`) from
-  [Kanjium](https://github.com/mifunetoshiro/kanjium) (CC BY-SA 4.0): "The
-  pitch accent notation, verb particle data, phonetics, homonyms and other
-  additions or modifications to EDICT, KANJIDIC or KRADFILE were provided by
-  Uros O. through his free database." Words not in Kanjium use the pitch
-  accent data from earlier releases of this add-on, which was compiled for the
-  Migaku Japanese add-on from several dictionaries.
-- **MeCab** with the IPAdic dictionary, and MeCab libraries for macOS and
-  Linux taken from [fugashi](https://github.com/polm/fugashi) (MIT; MeCab is
-  BSD-3-Clause). The license texts are included in the `lib` folder.
-
-The data files are licensed under CC BY-SA 4.0 as adaptations of the above.
+  dictionary file. This file is the property of the
+  [Electronic Dictionary Research and Development Group](https://www.edrdg.org/),
+  and is used in conformance with the Group's
+  [licence](https://www.edrdg.org/edrdg/licence.html). Like JMdict,
+  `variants.xz` is licensed under
+  [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). It's rebuilt
+  from the current JMdict for every release.
+- **Pitch accents** (`data/accents.xz`) combine two sources:
+    - [Kanjium](https://github.com/mifunetoshiro/kanjium)
+      ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)),
+      converted to the add-on's format: "The pitch accent notation, verb
+      particle data, phonetics, homonyms and other additions or modifications
+      to EDICT, KANJIDIC or KRADFILE were provided by Uros O. through his free
+      database."
+    - For words Kanjium doesn't have, the pitch accent data compiled by Yoga
+      for the [Migaku Japanese add-on](https://github.com/migaku-official/Migaku-Japanese-Addon)
+      (© Migaku ltd.) from NHKアクセント (1998), 大辞林, 新明解 and 和独辞典,
+      as included in earlier releases of this add-on. Its authors haven't
+      stated a license for it, so the CC BY-SA license covers only the Kanjium
+      entries. The source of every entry is marked in the file.
+- **MeCab** (BSD license) and the MeCab libraries for macOS and Linux from
+  [fugashi](https://github.com/polm/fugashi) (MIT). Their license texts are in
+  the `lib` folder.
+- **IPAdic**, the MeCab dictionary in the `full` package (© Nara Institute of
+  Science and Technology, partly ICOT Free Software). Its license is in
+  `data/ipadic/COPYING`.
 
 ## Troubleshooting
 

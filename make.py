@@ -80,6 +80,10 @@ def make_addon(path: str, full: bool, dic: bool = False):
             add_data(azip, js_data, os.path.join("js", f"{base}.js"))
         add_file(azip, "src/__init__.py", "__init__.py")
         add_data(azip, json.dumps(manifest).encode("utf-8"), "manifest.json")
+        # the add-on's license and the licenses/attribution of the bundled data, shown on the
+        # About tab of the preferences
+        add_file(azip, "LICENSE", "LICENSE")
+        add_file(azip, "NOTICE.md", "NOTICE.md")
 
         if full:
             add_file(azip, os.path.join(data_dir, "accents.xz"), "data/accents.xz", compress=False)
@@ -92,6 +96,8 @@ def make_addon(path: str, full: bool, dic: bool = False):
                 add_files(azip, lib_dir, "lib")
 
         if dic:
+            if not os.path.isfile(os.path.join(ipadic_dir, "COPYING")):
+                sys.exit("IPADIC DIR has no COPYING file; IPAdic's license has to be included with it")
             add_files(azip, ipadic_dir, "data/ipadic")
 
 

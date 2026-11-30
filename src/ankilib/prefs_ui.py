@@ -6,11 +6,12 @@ from typing import Callable, List, Optional, Set, TypeVar
 import aqt.utils
 from aqt.notetypechooser import NotetypeChooser
 from aqt.qt import QCheckBox, QDialog, QFormLayout, QFrame, QHBoxLayout, QHeaderView, QLabel, QLineEdit, \
-    QPushButton, QTabWidget, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget, Qt, pyqtSignal
+    QPushButton, QTabWidget, QTableWidget, QTableWidgetItem, QTextBrowser, QVBoxLayout, QWidget, Qt, pyqtSignal
 
 from . import global_vars, prefs_ui_defs as ui_defs
 from .common_ui import add_form_row, insert_checkboxes
 from .templates import remove_mia_migaku, update_script, update_style
+from .util import get_path
 from ..pylib import default_overrides
 from ..pylib.accents import Accent
 from ..pylib.default_overrides import DefaultOverride
@@ -411,6 +412,21 @@ class NoteTypeWidget(QFrame):
         self.setFrameShape(QFrame.Shape.Box)
 
 
+class AboutWidget(QTextBrowser):
+    """Licenses and data sources, from the NOTICE.md file that's packaged with the add-on."""
+
+    def __init__(self, parent: Optional[QWidget] = None):
+        super().__init__(parent)
+        self.setOpenExternalLinks(True)
+        try:
+            with open(get_path("NOTICE.md"), encoding="utf-8") as fd:
+                self.setMarkdown(fd.read())
+        except OSError:
+            self.setMarkdown("The add-on is licensed under the GNU GPL v3. For the licenses of the "
+                             "bundled dictionary data, see the "
+                             "[README](https://github.com/SixWingedByte/anki-jrp#data-sources-and-licenses).")
+
+
 class PreferencesWidget(QTabWidget):
     def __init__(self, prefs: Prefs, parent: Optional[QWidget] = None):
         super().__init__(parent)
@@ -468,6 +484,7 @@ class PreferencesWidget(QTabWidget):
         self.addTab(WordOverrideWidget(prefs.convert.overrides.word, self), "&Word Overrides")
         self.addTab(AccentOverrideWidget(prefs.convert.overrides.accent, self), "&Accent Overrides")
         self.addTab(NoteTypesWidget(prefs.addon.note_types, self), "&Note Types")
+        self.addTab(AboutWidget(self), "A&bout")
 
 
 class PreferencesDialog(QDialog):
